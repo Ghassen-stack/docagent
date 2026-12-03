@@ -20,6 +20,31 @@ def available() -> bool:
     return bool(os.getenv("GROQ_API_KEY"))
 
 
+def parse_object(content: str) -> dict:
+    """Lit la réponse du modèle, même si le JSON n'a pas exactement la forme demandée."""
+    text = content.strip()
+    if text.startswith("```"):
+        text = text.strip("`").removeprefix("json").strip()
+    data = json.loads(text)
+    if isinstance(data, str):  # JSON encodé deux fois
+        data = json.loads(data)
+    if isinstance(data, dict) and ("original" in data or ("message" in data and "type" in data)):
+        data = [data]  # un seul élément, sans la liste qui devait le contenir
+    if isinstance(data, list):
+        items = [i for i in data if isinstance(i, dict)]
+        if len(items) != len(data):
+            raise LLMError("format de réponse inattendu")
+        if all("original" in i for i in items):
+            return {"changes": items}
+        if all("message" in i for i in items):
+            return {"issues": items}
+        if len(items) == 1:
+            return items[0]
+    if not isinstance(data, dict):
+        raise LLMError("format de réponse inattendu")
+    return data
+
+
 async def ask_json(system: str, user: str) -> dict:
     if not available():
         raise LLMError("aucune clé API configurée")
@@ -49,9 +74,6 @@ async def ask_json(system: str, user: str) -> dict:
             reasons = {401: "clé API refusée", 429: "quota atteint, réessayez dans une minute",
                        413: "document trop long pour le quota"}
             raise LLMError(reasons.get(response.status_code, f"erreur {response.status_code} du service IA"))
-        data = json.loads(response.json()["choices"][0]["message"]["content"])
+        return parse_object(response.json()["choices"][0]["message"]["content"])
     except (httpx.HTTPError, KeyError, ValueError, TypeError) as exc:
         raise LLMError("réponse du service IA inexploitable ou service injoignable") from exc
-    if not isinstance(data, dict):
-        raise LLMError("format de réponse inattendu")
-    return data

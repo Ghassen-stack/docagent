@@ -109,7 +109,7 @@ async def corrector(run: Run, instruction: str, selection: str = "") -> list[dic
     return await run.agent(
         "Correction",
         "Tu es l'agent de correction. Applique la demande sans ajouter de faits ni changer le sens. "
-        "Clé : changes, liste d'objets {original, replacement, reason}. original doit être copié exactement, "
+        "Réponds avec un objet de la forme {\"changes\": [{\"original\": \"...\", \"replacement\": \"...\", \"reason\": \"...\"}]}. original doit être copié exactement, "
         "caractère pour caractère, depuis le document ; une phrase ou un paragraphe par objet, sans chevauchement.",
         f"Demande : {instruction}\n{scope}",
         lambda data: _changes(data, target), lambda: rules.correct(target))
