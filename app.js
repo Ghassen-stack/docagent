@@ -225,3 +225,10 @@ api("/api/samples").then((r) => r.json()).then((list) => {
   samples = list;
   list.forEach((s) => { const o = el("option", s.title); o.value = s.id; $("sample").append(o); });
 });
+
+// Fiche envoyée par le musée : la partie après # n'est pas transmise au serveur lors du chargement
+if (location.hash.startsWith("#texte=")) {
+  try { load(decodeURIComponent(location.hash.slice(7)).slice(0, 40000)); notice("Fiche reçue du musée."); }
+  catch { notice("Lien de fiche illisible."); }
+  window.history.replaceState(null, "", location.pathname);
+}
