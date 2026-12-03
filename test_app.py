@@ -4,9 +4,9 @@ import unittest
 os.environ.pop("GROQ_API_KEY", None)
 from fastapi.testclient import TestClient
 
-from app import agents
-from app.main import app, hits
-from app.samples import SAMPLES
+import agents
+from main import app, hits
+from samples import SAMPLES
 
 client = TestClient(app)
 TEXT = SAMPLES[0]["text"]

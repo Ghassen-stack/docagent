@@ -5,7 +5,7 @@ les règles locales et le signale dans le journal renvoyé à l'interface.
 """
 import time
 
-from . import llm, rules
+import llm, rules
 
 MAX_LLM_CHARS = 9000  # reste sous le quota gratuit par minute
 

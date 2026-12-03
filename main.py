@@ -5,13 +5,12 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import agents, documents, llm
-from .samples import SAMPLES
+import agents, documents, llm
+from samples import SAMPLES
 
-STATIC = Path(__file__).resolve().parent.parent / "static"
+STATIC = Path(__file__).resolve().parent
 MAX_BYTES = 5 * 1024 * 1024
 app = FastAPI(title="DocAgent")
 hits: dict[str, deque] = defaultdict(deque)
@@ -98,4 +97,9 @@ def home():
     return FileResponse(STATIC / "index.html")
 
 
-app.mount("/static", StaticFiles(directory=STATIC), name="static")
+# Seuls ces deux fichiers sont publics : le code du serveur ne l'est pas
+@app.get("/static/{name}")
+def asset(name: str):
+    if name not in ("app.js", "style.css"):
+        raise HTTPException(404, "Introuvable")
+    return FileResponse(STATIC / name)

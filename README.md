@@ -27,14 +27,14 @@ Navigateur (HTML/CSS/JS) -> FastAPI -> Orchestrateur
 ## Lancer
 ```
 pip install -r requirements.txt
-uvicorn app.main:app --reload
+uvicorn main:app --reload
 ```
 Puis ouvrir http://127.0.0.1:8000. Pour activer l'IA, définir la variable d'environnement `GROQ_API_KEY`.
 
 ## Déployer sur Render
 New > Web Service > dépôt GitHub.
 - Build : `pip install -r requirements.txt`
-- Start : `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+- Start : `uvicorn main:app --host 0.0.0.0 --port $PORT`
 - Environment : `GROQ_API_KEY`
 
 ## Sécurité et limites
@@ -45,4 +45,4 @@ New > Web Service > dépôt GitHub.
 - L'outil ne certifie pas les faits.
 
 ## Tests
-`python -m unittest discover tests`
+`python -m unittest test_app`
