@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DocAgent — assistant documentaire</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div><h1>DocAgent</h1><p>Analyser, corriger, vérifier et structurer vos documents</p></div>
+  <span id="status" class="badge">Connexion…</span>
+</header>
+<main>
+  <section class="card" aria-labelledby="doc-title">
+    <h2 id="doc-title">Document</h2>
+    <div class="row">
+      <label class="button">Importer un fichier<input id="file" type="file" accept=".pdf,.docx,.txt,.md" class="sr"></label>
+      <label class="sr" for="sample">Charger une fiche du musée</label>
+      <select id="sample"><option value="">Charger une fiche du musée…</option></select>
+      <button id="undo" disabled>Annuler</button>
+      <button id="original" disabled>Revenir à l'original</button>
+    </div>
+    <label class="sr" for="text">Texte du document</label>
+    <textarea id="text" maxlength="40000" placeholder="Collez votre texte ici, ou importez un PDF, DOCX ou TXT."></textarea>
+    <p class="hint">Sélectionnez un passage pour limiter une correction à ce passage. N'envoyez pas de données personnelles : le texte peut être traité par un service d'IA externe.</p>
+    <div class="row">
+      <button id="analyze" class="primary">Analyser le document</button>
+      <label for="format">Exporter en</label>
+      <select id="format"><option value="docx">DOCX</option><option value="pdf">PDF</option><option value="json">JSON</option><option value="txt">TXT</option></select>
+      <button id="export">Exporter</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Assistant">
+    <nav class="tabs">
+      <button data-tab="chat" class="active">Assistant</button>
+      <button data-tab="diagnostic">Diagnostic</button>
+      <button data-tab="changes">Modifications <span id="count"></span></button>
+      <button data-tab="report">Synthèse</button>
+    </nav>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div id="chat" class="panel">
+      <div class="row quick">
+        <button data-ask="Corrige les fautes">Corriger</button>
+        <button data-ask="Reformule dans un style clair et professionnel">Reformuler</button>
+        <button data-ask="Simplifie pour le grand public">Simplifier</button>
+        <button data-ask="Vérifie la cohérence">Vérifier</button>
+        <button data-ask="Génère une synthèse structurée">Synthèse</button>
+      </div>
+      <div id="messages" aria-live="polite"></div>
+      <form id="form" class="row">
+        <label class="sr" for="message">Votre demande</label>
+        <input id="message" maxlength="500" placeholder="Ex. : Quand le télescope a-t-il été lancé ?" autocomplete="off">
+        <button class="primary">Envoyer</button>
+      </form>
+    </div>
+    <div id="diagnostic" class="panel" hidden><p class="hint">Lancez l'analyse du document.</p></div>
+    <div id="changes" class="panel" hidden><p class="hint">Demandez une correction ou une reformulation.</p></div>
+    <div id="report" class="panel" hidden><p class="hint">Demandez une synthèse.</p></div>
+    <h3>Journal des agents</h3>
+    <ol id="log"></ol>
+  </section>
+</main>
+<footer>DocAgent propose des corrections et signale des points à vérifier. Il ne certifie pas les faits.</footer>
+<script src="/static/app.js"></script>
+</body>
+</html>
