@@ -108,10 +108,20 @@ def search(text: str, question: str, limit: int = 3) -> list[dict]:
     return [{"paragraph": n, "text": p[:600]} for _, n, p in scored[:limit]]
 
 
+def fields(text: str) -> list[dict]:
+    """Lignes « Libellé : valeur » transformées en champs ; les doublons restent visibles."""
+    found = []
+    for line in paragraphs(text):
+        match = re.match(r"^[-*•\s]*([^:.!?]{2,40}?)\s*:\s*(.*)$", line)
+        if match:
+            found.append({"label": match.group(1).strip(), "value": match.group(2).strip() or "(non renseigné)"})
+    return found[:30]
+
+
 def summarize(text: str) -> dict:
     keywords = set(analyze(text)["keywords"])
     sents = sentences(text)
     ranked = sorted(range(len(sents)), key=lambda i: -sum(w in keywords for w in words(sents[i])))
     points = [sents[i] for i in sorted(ranked[:4])]
     return {"title": (paragraphs(text) or ["Document"])[0][:80], "summary": " ".join(points[:2]),
-            "key_points": points}
+            "key_points": points, "fields": fields(text)}

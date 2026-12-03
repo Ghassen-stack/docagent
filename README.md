@@ -8,6 +8,7 @@ Défi « DocAgent: Intelligent Multi-Agent Document Editing System », Nuit de l
 - Demandes en langage naturel (corriger, reformuler, simplifier, vérifier, résumer, questionner)
 - Contradictions, informations manquantes et incohérences, avec le paragraphe quand il est localisable
 - Chaque modification est affichée avant/après, puis acceptée ou refusée
+- Fiche structurée (champs et valeurs), problèmes cliquables, glisser-déposer
 - Synthèse structurée et export DOCX, PDF, JSON, TXT
 - Fiches du musée (sujet national) chargeables en un clic
 

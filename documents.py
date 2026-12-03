@@ -41,6 +41,8 @@ def export(kind: str, text: str, report: dict | None, issues: list) -> tuple[byt
     if report:
         sections.append(("Synthèse", [str(report.get("summary", ""))]))
         sections.append(("Points clés", [f"- {p}" for p in report.get("key_points", [])]))
+        sections.append(("Fiche structurée", [f"{f.get('label', '')} : {f.get('value', '')}"
+                                              for f in report.get("fields", []) if isinstance(f, dict)]))
     if issues:
         sections.append(("Points à vérifier", [f"- {i.get('message', '')}" for i in issues if isinstance(i, dict)]))
     title = str(report.get("title") or "Document DocAgent")

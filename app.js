@@ -76,6 +76,18 @@ function renderIssues(list) {
     const item = el("div", undefined, `item ${i.severity}`);
     item.append(el("strong", `${i.type} · gravité ${i.severity}${i.paragraph ? " · §" + i.paragraph : ""}`), el("div", i.message));
     if (i.excerpt) item.append(el("div", `« ${i.excerpt} »`, "hint"));
+    if (i.excerpt && area.value.includes(i.excerpt)) {
+      const go = el("button", "Voir dans le texte");
+      go.onclick = () => {
+        const start = area.value.indexOf(i.excerpt);
+        if (start < 0) { notice("Ce passage a changé."); return; }
+        area.focus();
+        area.setSelectionRange(start, start + i.excerpt.length);
+        selection = i.excerpt;
+        notice("Passage sélectionné : une correction demandée s'y limitera.");
+      };
+      item.append(go);
+    }
     nodes.push(item);
   }
   return nodes;
@@ -147,7 +159,9 @@ function ask(message) {
       const points = el("ul"), open = el("ul");
       report.key_points.forEach((p) => points.append(el("li", p)));
       report.open_points.forEach((p) => open.append(el("li", p)));
-      $("report").replaceChildren(el("h2", report.title), el("p", report.summary), el("h3", "Points clés"), points, el("h3", "Points à vérifier"), open);
+      const table = el("table");
+      (report.fields || []).forEach((f) => { const row = el("tr"), head = el("th", f.label); head.scope = "row"; row.append(head, el("td", f.value)); table.append(row); });
+      $("report").replaceChildren(el("h2", report.title), el("p", report.summary), el("h3", "Fiche structurée"), table, el("h3", "Points clés"), points, el("h3", "Points à vérifier"), open);
       show("report");
     }
     return data.warnings.join(" ");
@@ -172,8 +186,7 @@ area.addEventListener("input", () => { selection = ""; $("original").disabled = 
 $("undo").onclick = () => { area.value = history.pop(); $("undo").disabled = !history.length; invalidate(); };
 $("original").onclick = () => { replaceText(original); invalidate(); };
 
-$("file").onchange = (event) => {
-  const file = event.target.files[0];
+function importFile(file) {
   if (!file) return;
   task("Lecture du fichier…", async () => {
     const form = new FormData();
@@ -182,8 +195,14 @@ $("file").onchange = (event) => {
     load(data.text);
     return data.truncated ? "Document tronqué à 40 000 caractères." : "Document importé.";
   });
-  event.target.value = "";
-};
+}
+$("file").onchange = (event) => { importFile(event.target.files[0]); event.target.value = ""; };
+document.addEventListener("dragover", (event) => { if (event.dataTransfer.types.includes("Files")) event.preventDefault(); });
+document.addEventListener("drop", (event) => {
+  if (!event.dataTransfer.files.length) return;
+  event.preventDefault();
+  importFile(event.dataTransfer.files[0]);
+});
 $("sample").onchange = (event) => {
   const found = samples.find((s) => s.id === event.target.value);
   if (found) { load(found.text); notice("Fiche chargée. Elle contient des erreurs volontaires."); }

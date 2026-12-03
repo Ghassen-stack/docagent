@@ -121,12 +121,16 @@ async def synthesizer(run: Run, issues: list[dict]) -> dict:
 
     def parse(data):
         return {"title": str(data.get("title") or "Synthèse"), "summary": str(data.get("summary") or ""),
-                "key_points": _strings(data.get("key_points"))}
+                "key_points": _strings(data.get("key_points")),
+                "fields": [{"label": str(f["label"]), "value": str(f.get("value") or "(non renseigné)")}
+                           for f in (data.get("fields") if isinstance(data.get("fields"), list) else [])
+                           if isinstance(f, dict) and f.get("label")] or rules.fields(run.text)}
 
     report = await run.agent(
         "Synthèse",
         "Tu es l'agent de synthèse. N'utilise que le document. Clés : title, summary (3 à 5 phrases), "
-        "key_points (liste). Réponds en français.",
+        "key_points (liste), fields (liste d'objets {label, value} : les informations factuelles du document ; "
+        "si deux valeurs se contredisent, garde les deux). Réponds en français.",
         run.document(), parse, fallback)
     report["open_points"] = [i["message"] for i in issues]
     return report

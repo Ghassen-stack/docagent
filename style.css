@@ -27,4 +27,5 @@ textarea{width:100%;min-height:55vh;font:inherit;padding:.8rem;border:1px solid 
 del{background:#fee2e2;display:block;padding:.3rem}ins{background:#dcfce7;display:block;text-decoration:none;padding:.3rem}
 .chip{display:inline-block;background:#eef0fa;border-radius:99px;padding:.1rem .6rem;margin:.1rem;font-size:.85rem}
 #log{font-size:.8rem;color:var(--soft);max-height:8rem;overflow:auto;margin:0}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:.35rem .5rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{width:38%;background:#eef0fa}
 footer{text-align:center;color:var(--soft);font-size:.85rem;padding:1rem}
