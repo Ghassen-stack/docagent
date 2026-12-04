@@ -4,6 +4,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
@@ -45,6 +46,16 @@ class ExportIn(TextIn):
     format: str
     report: dict | None = None
     issues: list = []
+
+
+# Le musée (GitHub Pages) peut appeler ce serveur
+app.add_middleware(CORSMiddleware, allow_origins=["https://ghassen-stack.github.io"],
+                   allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+
+@app.post("/api/indices")
+async def indices(body: TextIn):
+    return await agents.indices(body.text[:3000])
 
 
 @app.get("/api/status")

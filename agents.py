@@ -195,3 +195,17 @@ async def orchestrate(text: str, message: str, selection: str = "") -> dict:
 
     result.update(agents=run.log, warnings=run.warnings)
     return result
+
+
+async def indices(text: str) -> dict:
+    """Module « Info ou intox » : l'IA aide à douter, elle ne décide pas de la vérité."""
+    try:
+        data = await llm.ask_json(
+            "Tu aides à exercer l'esprit critique. Ne dis jamais si le texte est vrai ou faux et n'invente aucune source. "
+            "Réponds en français avec un objet : claims (affirmations à vérifier), techniques (procédés de persuasion "
+            "visibles dans le texte), questions (questions à se poser). Trois éléments maximum par liste.",
+            f"<document>\n{text}\n</document>")
+    except llm.LLMError:
+        return {"available": False}
+    result = {k: _strings(data.get(k))[:3] for k in ("claims", "techniques", "questions")}
+    return {"available": any(result.values()), **result}
